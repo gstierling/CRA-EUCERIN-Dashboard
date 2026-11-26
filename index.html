@@ -8,21 +8,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f1f3f9;
+    --bg:#fff7ee;
     --panel:#ffffff;
-    --panel-2:#f1f3f9;
-    --teal:#0d2d84;      /* azul Eucerin */
-    --teal-dark:#081d5c;
-    --red:#e30613;       /* rojo Eucerin */
-    --red-dark:#b8050f;
-    --gold:#e30613;
-    --amarillo-fondo:#e30613;
-    --text:#0b1a4a;
-    --text-dim:#5b6585;
-    --border:#d9dfee;
-    --kids:#2f86d6;
-    --body:#e30613;
-    --facial:#0d2d84;
+    --panel-2:#fff1e0;
+    --teal:#ef8903;      /* naranjo Eucerin Protección Solar */
+    --teal-dark:#a85a00;
+    --red:#d33a1c;
+    --red-dark:#a92c13;
+    --gold:#ef8903;
+    --amarillo-fondo:#a85a00;
+    --text:#3a2614;
+    --text-dim:#86684a;
+    --border:#f3dcc1;
+    --kids:#f6ab3c;
+    --body:#c06400;
+    --facial:#ef8903;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html{overflow-x:hidden; overscroll-behavior-x:none;}
@@ -80,7 +80,7 @@
     cursor:pointer;
     text-transform:capitalize;
     transition:border-color 0.15s ease;
-    box-shadow:0 1px 3px rgba(16,34,102,0.08);
+    box-shadow:0 1px 3px rgba(120,60,0,0.08);
   }
   .selector-fecha-btn:hover{border-color:var(--teal);}
   .selector-fecha-btn .flecha{
@@ -104,7 +104,7 @@
     max-height:260px;
     overflow-y:auto;
     z-index:40;
-    box-shadow:0 12px 28px rgba(16,34,102,0.18);
+    box-shadow:0 12px 28px rgba(120,60,0,0.18);
   }
   .selector-fecha-wrap.abierto .selector-fecha-lista{display:block;}
   .opcion-fecha{
@@ -187,7 +187,7 @@
     border-radius:18px;
     padding:20px 16px 24px;
     text-align:center;
-    box-shadow:0 2px 10px rgba(16,34,102,0.06);
+    box-shadow:0 2px 10px rgba(120,60,0,0.06);
   }
   .joystick-full-bleed{
     width:100vw;
@@ -316,7 +316,7 @@
     border-radius:18px;
     padding:18px 12px 14px;
     text-align:center;
-    box-shadow:0 2px 10px rgba(16,34,102,0.06);
+    box-shadow:0 2px 10px rgba(120,60,0,0.06);
     margin-top:16px;
   }
   .tramos-titulo{
@@ -369,7 +369,7 @@
     font-weight:900;
     font-size:clamp(0.92rem, 4.2vw, 1.15rem);
     cursor:pointer;
-    box-shadow:0 4px 14px rgba(16,34,102,0.25);
+    box-shadow:0 4px 14px rgba(120,60,0,0.25);
   }
   .btn-inicio .btn-estado{font-size:0.8rem; font-weight:800; opacity:0.85;}
   .btn-termino{background:var(--teal-dark);}
@@ -403,7 +403,7 @@
   .modal-overlay{
     position:fixed;
     inset:0;
-    background:rgba(15,34,102,0.45);
+    background:rgba(90,45,0,0.45);
     z-index:65;
     display:none;
     align-items:flex-end;
@@ -522,7 +522,7 @@
   .teclado-overlay{
     position:fixed;
     inset:0;
-    background:rgba(8,29,92,0.35);
+    background:rgba(90,45,0,0.35);
     z-index:70;
     display:none;
     align-items:flex-end;
@@ -587,7 +587,7 @@
     border-radius:18px;
     padding:18px 16px;
     text-align:center;
-    box-shadow:0 2px 10px rgba(16,34,102,0.06);
+    box-shadow:0 2px 10px rgba(120,60,0,0.06);
     margin-top:16px;
   }
   .encuesta-header{
@@ -672,7 +672,7 @@
     border-radius:18px;
     padding:16px 14px 18px;
     text-align:center;
-    box-shadow:0 2px 10px rgba(16,34,102,0.06);
+    box-shadow:0 2px 10px rgba(120,60,0,0.06);
   }
   .grafico-titulo{
     font-weight:800;
@@ -741,7 +741,7 @@
     border-radius:18px;
     padding:18px 16px 20px;
     text-align:center;
-    box-shadow:0 2px 10px rgba(16,34,102,0.06);
+    box-shadow:0 2px 10px rgba(120,60,0,0.06);
     margin-top:16px;
   }
   .informe-titulo{
@@ -879,7 +879,7 @@
     transition:opacity 0.25s ease, transform 0.25s ease;
     z-index:80;
     pointer-events:none;
-    box-shadow:0 6px 18px rgba(16,34,102,0.15);
+    box-shadow:0 6px 18px rgba(120,60,0,0.15);
     max-width:88vw;
     text-align:center;
   }
@@ -892,15 +892,33 @@
   /* ===== EUCERIN: ajustes de paleta ===== */
   .btn-modal-guardar, .btn-enviar-encuesta{color:#ffffff;}
   @keyframes parpadeoInicio{
-    0%, 100%{ box-shadow:0 0 0 0 rgba(227,6,19,0); }
-    50%{ box-shadow:0 0 0 7px rgba(227,6,19,0.45); }
+    0%, 100%{ box-shadow:0 0 0 0 rgba(239,137,3,0); }
+    50%{ box-shadow:0 0 0 7px rgba(239,137,3,0.5); }
   }
-  .title{color:var(--teal);}
+  .cabecera-marca{
+    width:100vw;
+    position:relative;
+    left:50%;
+    margin-left:-50vw;
+    margin-top:-16px;
+    background:var(--teal);
+    padding:16px 10px 14px;
+    text-align:center;
+    margin-bottom:12px;
+  }
+  .cabecera-marca .title{color:#ffffff;}
+  .cabecera-marca .title .subtitulo-app{color:#fff3e2;}
   .title-flecha{
     display:block;
     width:clamp(120px, 42vw, 190px);
     height:auto;
-    margin:2px auto 0;
+    margin:4px auto 6px;
+  }
+  .cabecera-sub{
+    color:#ffffff;
+    font-weight:700;
+    letter-spacing:2px;
+    font-size:clamp(0.85rem, 4vw, 1.05rem);
   }
   .meta-dia{
     margin-top:4px;
@@ -908,7 +926,7 @@
     font-weight:800;
     color:var(--text-dim);
   }
-  .meta-dia b{color:var(--red);}
+  .meta-dia b{color:var(--teal-dark);}
   .bloque-botellas{padding-bottom:4px;}
 
   /* ===== Joystick de 3 vías ===== */
@@ -934,7 +952,7 @@
   .grupo-zona .joystick-conteo{
     position:static;
     color:#ffffff;
-    text-shadow:0 2px 6px rgba(0,0,0,0.35);
+    text-shadow:0 2px 8px rgba(90,40,0,0.55);
     font-size:clamp(2rem, 9vw, 3rem);
   }
   .sol-fondo{
@@ -943,7 +961,7 @@
     height:min(22vw, 120px);
     transform:translate(-50%,-50%);
     color:#ffffff;
-    opacity:0.16;
+    opacity:0.22;
     z-index:0;
     pointer-events:none;
   }
@@ -951,8 +969,8 @@
   .sol-body{top:70%; left:84%;}
   .sol-kids{top:70%; left:16%;}
   .joystick-knob{
-    background:radial-gradient(circle at 35% 30%, #3b5bc4, var(--teal-dark));
-    border:4px solid #ffffff;
+    background:radial-gradient(circle at 35% 30%, #ffffff, #ffe9cc);
+    border:4px solid var(--teal-dark);
   }
   .joystick-knob.fuera{border-color:var(--red);}
 
@@ -963,7 +981,7 @@
     border-radius:18px;
     padding:18px 16px 20px;
     text-align:center;
-    box-shadow:0 2px 10px rgba(16,34,102,0.06);
+    box-shadow:0 2px 10px rgba(120,60,0,0.06);
     margin-top:16px;
   }
   .juego-cabecera{
@@ -984,7 +1002,7 @@
   .juego-num{
     font-size:clamp(2.4rem, 12vw, 3.6rem);
     font-weight:900;
-    color:var(--red);
+    color:var(--teal);
     line-height:1;
   }
   .slider-juego{
@@ -1002,7 +1020,7 @@
     position:absolute;
     left:0; top:0; bottom:0;
     width:0;
-    background:linear-gradient(90deg, rgba(227,6,19,0.15), rgba(227,6,19,0.55));
+    background:linear-gradient(90deg, rgba(239,137,3,0.15), rgba(239,137,3,0.6));
     pointer-events:none;
   }
   .slider-juego-texto{
@@ -1024,7 +1042,7 @@
     width:64px;
     height:64px;
     border-radius:50%;
-    background:var(--red);
+    background:var(--teal);
     box-shadow:0 4px 12px rgba(0,0,0,0.25);
     display:flex;
     align-items:center;
@@ -1034,16 +1052,20 @@
     z-index:2;
   }
   .slider-juego-knob svg{width:34px; height:34px;}
-  .slider-juego.completo .slider-juego-knob{background:var(--teal);}
+  .slider-juego.completo .slider-juego-knob{background:var(--teal-dark);}
 
   .informe-cantidades.tres{grid-template-columns:repeat(3, 1fr);}
+  .selector-fecha-btn .flecha{color:var(--teal);}
 </style>
 </head>
 <body>
 
 <div class="app-container">
-  <h1 class="title">EUCERIN<span class="subtitulo-app">en CicloRecreoVía</span></h1>
-  <svg class="title-flecha" viewBox="0 0 200 22" aria-hidden="true"><path d="M0 0 H200 L100 22 Z" fill="#e30613"/></svg>
+  <div class="cabecera-marca">
+    <h1 class="title">EUCERIN<span class="subtitulo-app">en CicloRecreoVía</span></h1>
+    <svg class="title-flecha" viewBox="0 0 200 22" aria-hidden="true"><path d="M0 0 H200 L100 22 Z" fill="#ffffff"/></svg>
+    <div class="cabecera-sub">PROTECCIÓN SOLAR</div>
+  </div>
 
   <div class="selector-fecha-wrap" id="selector-fecha-wrap">
     <button class="selector-fecha-btn" id="selector-fecha-btn" type="button">
@@ -1096,10 +1118,10 @@
 
         <div class="joystick-knob" id="joystick-knob">
           <svg viewBox="0 0 24 24" fill="none">
-            <line x1="12" y1="9" x2="12" y2="3.5" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
-            <line x1="14.6" y1="13.5" x2="19.4" y2="16.3" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
-            <line x1="9.4" y1="13.5" x2="4.6" y2="16.3" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
-            <circle cx="12" cy="12" r="2.6" fill="#ffffff"/>
+            <line x1="12" y1="9" x2="12" y2="3.5" stroke="#c06400" stroke-width="4.2" stroke-linecap="round"/>
+            <line x1="14.6" y1="13.5" x2="19.4" y2="16.3" stroke="#c06400" stroke-width="4.2" stroke-linecap="round"/>
+            <line x1="9.4" y1="13.5" x2="4.6" y2="16.3" stroke="#c06400" stroke-width="4.2" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="2.6" fill="#c06400"/>
           </svg>
         </div>
       </div>
@@ -1295,9 +1317,9 @@ const METAS_POR_FECHA = {
 };
 
 const TIPOS = [
-  { id:'Kids',   key:'kids',   color:'#2f86d6', texto:'#1f6fb8' },
-  { id:'Body',   key:'body',   color:'#e30613', texto:'#c4050f' },
-  { id:'Facial', key:'facial', color:'#0d2d84', texto:'#0d2d84' }
+  { id:'Kids',   key:'kids',   color:'#f6ab3c', texto:'#d98a10' },
+  { id:'Body',   key:'body',   color:'#c06400', texto:'#a85a00' },
+  { id:'Facial', key:'facial', color:'#ef8903', texto:'#e07f00' }
 ];
 const OPCION_JUEGO = 'Juego';
 
@@ -1501,7 +1523,7 @@ const pluginValoresTramos = {
     const meta = chart.getDatasetMeta(0);
     ctx.save();
     ctx.font = "900 13px Nunito, sans-serif";
-    ctx.fillStyle = '#081d5c';
+    ctx.fillStyle = '#a85a00';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     meta.data.forEach((bar, i) => {
@@ -1529,8 +1551,8 @@ function renderTramos(){
       labels: ETIQUETAS_TRAMOS,
       datasets:[{
         data: tramos.slice(),
-        backgroundColor:'#0d2d84',
-        hoverBackgroundColor:'#e30613',
+        backgroundColor:'#ef8903',
+        hoverBackgroundColor:'#a85a00',
         borderRadius:6,
         maxBarThickness:64
       }]
@@ -1551,14 +1573,14 @@ function renderTramos(){
       scales:{
         x:{
           grid:{ display:false },
-          ticks:{ color:'#5b6a8f', font:{ family:'Nunito', weight:'800', size:13 }, maxRotation:0, autoSkip:false }
+          ticks:{ color:'#86684a', font:{ family:'Nunito', weight:'800', size:13 }, maxRotation:0, autoSkip:false }
         },
         y:{
           beginAtZero:true,
           suggestedMax: Math.ceil(max * 1.18),
-          grid:{ color:'#e6ebf6' },
+          grid:{ color:'#f6e6d4' },
           border:{ display:false },
-          ticks:{ color:'#5b6a8f', font:{ family:'Nunito', weight:'700', size:11 }, precision:0, callback:(v) => formatNumero(v) }
+          ticks:{ color:'#86684a', font:{ family:'Nunito', weight:'700', size:11 }, precision:0, callback:(v) => formatNumero(v) }
         }
       }
     },
@@ -1576,7 +1598,7 @@ const OPCIONES_ENCUESTA = {
 const COLORES_ENCUESTA = {
   1: ['#1baf7a', '#c0392b'],
   2: ['#1baf7a', '#c0392b'],
-  3: ['#0d2d84', '#2f86d6', '#eda100', '#e30613'],
+  3: ['#ef8903', '#c06400', '#f8c271', '#6b4423'],
   4: ['#1baf7a', '#7cc47a', '#eda100', '#c0392b']
 };
 
