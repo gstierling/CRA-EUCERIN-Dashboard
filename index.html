@@ -931,6 +931,8 @@
 
   /* ===== Joystick de 3 vías ===== */
   .joystick-pad{
+    touch-action:manipulation;
+    -webkit-touch-callout:none;
     background:conic-gradient(from -60deg, var(--facial) 0deg 120deg, var(--body) 120deg 240deg, var(--kids) 240deg 360deg);
   }
   .grupo-zona{
@@ -941,7 +943,15 @@
     z-index:2;
     pointer-events:none;
   }
-  .grupo-facial{top:4%; left:4%; align-items:flex-start;}
+  /* Facial: etiqueta a la izquierda y número a la derecha del canal superior */
+  .grupo-facial{
+    top:3%; left:0; right:0;
+    display:grid;
+    grid-template-columns:1fr 24% 1fr;
+    align-items:center;
+  }
+  .grupo-facial .zona{grid-column:1; justify-self:end;}
+  .grupo-facial .joystick-conteo{grid-column:3; justify-self:start;}
   .grupo-body{bottom:4%; right:4%; align-items:flex-end;}
   .grupo-kids{bottom:4%; left:4%; align-items:flex-start;}
   .grupo-zona .zona{
@@ -952,8 +962,10 @@
   .grupo-zona .joystick-conteo{
     position:static;
     color:#ffffff;
-    text-shadow:0 2px 8px rgba(90,40,0,0.55);
-    font-size:clamp(2rem, 9vw, 3rem);
+    font-weight:900;
+    -webkit-text-stroke:1.5px #ffffff;
+    text-shadow:0 2px 8px rgba(90,40,0,0.6);
+    font-size:clamp(2.3rem, 10.35vw, 3.45rem); /* +15% */
   }
   .sol-fondo{
     position:absolute;
@@ -965,7 +977,7 @@
     z-index:0;
     pointer-events:none;
   }
-  .sol-facial{top:22%; left:76%;}
+  .sol-facial{top:30%; left:80%;}
   .sol-body{top:70%; left:84%;}
   .sol-kids{top:70%; left:16%;}
   .joystick-knob{
@@ -2140,8 +2152,19 @@ function medirPad(){
   recorridoMax = pad.getBoundingClientRect().width * (105 / 300);
 }
 
+/*
+  Desplazamiento de pantalla: solo la perilla (y la perilla de la barra del juego)
+  bloquean el desplazamiento nativo. Tocando cualquier otra parte del joystick la
+  pantalla sube y baja normalmente. Antes el bloqueo se aplicaba a TODA la página
+  mientras el gesto estaba activo; si el celular no avisaba el "soltar", la página
+  quedaba trabada sin poder desplazarse.
+*/
 let gestoSlider = false;
-document.addEventListener('touchmove', (ev) => { if(modoGesto === 'canal' || gestoSlider) ev.preventDefault(); }, { passive:false });
+function bloquearScrollNativo(el){
+  el.addEventListener('touchstart', (ev) => { if(ev.cancelable) ev.preventDefault(); }, { passive:false });
+  el.addEventListener('touchmove', (ev) => { if(ev.cancelable) ev.preventDefault(); }, { passive:false });
+}
+bloquearScrollNativo(knob);
 
 function detenerInercia(){ if(inercia){ cancelAnimationFrame(inercia); inercia = null; } }
 
@@ -2225,6 +2248,7 @@ knob.addEventListener('lostpointercapture', () => { if(modoGesto) terminarGesto(
 const slider = document.getElementById('slider-juego');
 const sliderKnob = document.getElementById('slider-juego-knob');
 const sliderFill = document.getElementById('slider-juego-fill');
+bloquearScrollNativo(sliderKnob);
 let sliderInicioX = 0, sliderMax = 0, sliderPos = 0, sliderActivo = false;
 
 function moverSlider(px, animado){
