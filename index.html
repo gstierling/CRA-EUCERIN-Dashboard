@@ -1097,6 +1097,21 @@
     color:#ffffff;
   }
   #btn-lote-registrar:disabled{opacity:0.45;}
+
+  /* Cuenta regresiva dentro de la perilla del joystick */
+  .knob-cuenta{
+    position:absolute;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    font-size:2rem;
+    font-weight:900;
+    color:var(--teal-dark);
+    pointer-events:none;
+  }
+  .joystick-knob.contando svg{visibility:hidden;}
+  .joystick-knob.contando .knob-cuenta{display:flex;}
 </style>
 </head>
 <body>
@@ -1164,6 +1179,7 @@
             <line x1="9.4" y1="13.5" x2="4.6" y2="16.3" stroke="#c06400" stroke-width="4.2" stroke-linecap="round"/>
             <circle cx="12" cy="12" r="2.6" fill="#c06400"/>
           </svg>
+          <span class="knob-cuenta" id="knob-cuenta"></span>
         </div>
       </div>
     </div>
@@ -1304,7 +1320,7 @@
 
 <div class="modal-overlay" id="modal-juego-lote">
   <div class="modal-panel">
-    <h2 class="modal-titulo">Registrar varios participantes</h2>
+    <h2 class="modal-titulo" id="lote-titulo">Registrar varios participantes</h2>
     <p class="modal-sub">Elige la cantidad y presiona Registrar</p>
     <div class="lote-opciones" id="lote-opciones"></div>
     <div class="modal-acciones">
@@ -2260,9 +2276,36 @@ knob.addEventListener('pointermove', (ev) => {
   avance = Math.max(0, Math.min(proy, recorridoMax));
   knob.style.transform = `translate(calc(-50% + ${canal.dx*avance}px), calc(-50% + ${canal.dy*avance}px))`;
   knob.classList.toggle('fuera', salioDelCanal);
+  if(!salioDelCanal && avance >= recorridoMax * LLEGADA_MINIMA) iniciarEsperaKnob(canal.opcion);
+  else cancelarEsperaKnob();
 });
 
+/* Joystick: perilla clavada al final del canal 5 s → registro por lote de ese tipo */
+const knobCuenta = document.getElementById('knob-cuenta');
+let esperaKnobTimer = null, esperaKnobInicio = 0;
+function iniciarEsperaKnob(opcion){
+  if(esperaKnobTimer) return;
+  esperaKnobInicio = Date.now();
+  knob.classList.add('contando');
+  knobCuenta.textContent = '5';
+  esperaKnobTimer = setInterval(() => {
+    const resta = 5000 - (Date.now() - esperaKnobInicio);
+    if(resta <= 0){
+      cancelarEsperaKnob();
+      terminarGesto(false);   // no suma 1 al soltar
+      abrirModalLote(opcion);
+      return;
+    }
+    knobCuenta.textContent = Math.ceil(resta / 1000);
+  }, 100);
+}
+function cancelarEsperaKnob(){
+  if(esperaKnobTimer){ clearInterval(esperaKnobTimer); esperaKnobTimer = null; }
+  knob.classList.remove('contando');
+}
+
 function terminarGesto(registrar){
+  cancelarEsperaKnob();
   const modo = modoGesto;
   const llego = canal && !salioDelCanal && avance >= recorridoMax * LLEGADA_MINIMA;
   const opcion = canal ? canal.opcion : null;
@@ -2337,7 +2380,7 @@ function iniciarEsperaLote(){
       sliderActivo = false; gestoSlider = false;
       slider.classList.remove('completo');
       moverSlider(0, true);
-      abrirModalLote();
+      abrirModalLote(OPCION_JUEGO);
       return;
     }
     sliderTexto.textContent = `Mantén para varios… ${Math.ceil(resta / 1000)}`;
@@ -2367,7 +2410,11 @@ let loteSeleccionado = null;
     cont.appendChild(b);
   });
 })();
-function abrirModalLote(){
+let loteOpcion = OPCION_JUEGO;
+function abrirModalLote(opcion){
+  loteOpcion = opcion;
+  document.getElementById('lote-titulo').textContent =
+    opcion === OPCION_JUEGO ? 'Registrar varios participantes' : `Registrar varias muestras ${opcion}`;
   loteSeleccionado = null;
   document.querySelectorAll('.lote-opcion').forEach(x => x.classList.remove('seleccionada'));
   btnLoteRegistrar.disabled = true;
@@ -2379,7 +2426,7 @@ document.getElementById('btn-lote-cancelar').addEventListener('click', cerrarMod
 modalLote.addEventListener('click', (ev) => { if(ev.target === modalLote) cerrarModalLote(); });
 btnLoteRegistrar.addEventListener('click', () => {
   if(!loteSeleccionado) return;
-  registrarOpcion(OPCION_JUEGO, loteSeleccionado);
+  registrarOpcion(loteOpcion, loteSeleccionado);
   cerrarModalLote();
 });
 function terminarSlider(registrar){
@@ -2509,7 +2556,9 @@ function registrarOpcion(opcion, cantidad){
   render();
   renderTramos();
   renderInforme();
-  mostrarToast(opcion === OPCION_JUEGO ? (n > 1 ? `+${formatNumero(n)} participantes registrados` : 'Participante registrado') : `Registrado: ${opcion}`);
+  mostrarToast(opcion === OPCION_JUEGO
+    ? (n > 1 ? `+${formatNumero(n)} participantes registrados` : 'Participante registrado')
+    : (n > 1 ? `+${formatNumero(n)} ${opcion} registradas` : `Registrado: ${opcion}`));
   enviarCola();
 }
 
