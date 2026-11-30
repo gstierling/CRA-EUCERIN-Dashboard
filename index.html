@@ -1071,6 +1071,32 @@
   /* Clave: las 7 letras de EUCERIN en una sola fila */
   .clave-letras{grid-template-columns:repeat(7, 1fr); gap:6px;}
   .clave-letra{font-size:clamp(1.4rem, 6.6vw, 2rem); padding:16px 0; border-radius:12px;}
+
+  /* Mantener la perilla del juego al final 5 s → registro por lote */
+  .slider-juego.manteniendo .slider-juego-texto{color:var(--teal-dark);}
+  .lote-opciones{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin:14px 0 18px;
+  }
+  .lote-opcion{
+    font-family:inherit;
+    font-size:clamp(2rem, 10vw, 2.6rem);
+    font-weight:900;
+    padding:20px 0;
+    border-radius:16px;
+    border:3px solid var(--border);
+    background:var(--panel-2);
+    color:var(--teal-dark);
+    cursor:pointer;
+  }
+  .lote-opcion.seleccionada{
+    background:var(--teal);
+    border-color:var(--teal-dark);
+    color:#ffffff;
+  }
+  #btn-lote-registrar:disabled{opacity:0.45;}
 </style>
 </head>
 <body>
@@ -1152,7 +1178,7 @@
     </div>
     <div class="slider-juego" id="slider-juego">
       <div class="slider-juego-fill" id="slider-juego-fill"></div>
-      <div class="slider-juego-texto">Desliza para sumar →</div>
+      <div class="slider-juego-texto" id="slider-juego-texto">Desliza para sumar →</div>
       <div class="slider-juego-knob" id="slider-juego-knob">
         <svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
@@ -1272,6 +1298,18 @@
     <div class="modal-acciones">
       <button class="btn-modal btn-modal-cancelar" id="btn-inicio-cancelar" type="button">Cerrar</button>
       <button class="btn-modal btn-modal-guardar" id="btn-inicio-guardar" type="button">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-juego-lote">
+  <div class="modal-panel">
+    <h2 class="modal-titulo">Registrar varios participantes</h2>
+    <p class="modal-sub">Elige la cantidad y presiona Registrar</p>
+    <div class="lote-opciones" id="lote-opciones"></div>
+    <div class="modal-acciones">
+      <button class="btn-modal btn-modal-cancelar" id="btn-lote-cancelar" type="button">Cancelar</button>
+      <button class="btn-modal btn-modal-guardar" id="btn-lote-registrar" type="button" disabled>Registrar</button>
     </div>
   </div>
 </div>
@@ -2272,9 +2310,80 @@ sliderKnob.addEventListener('pointermove', (ev) => {
   if(!sliderActivo) return;
   sliderPos = Math.max(0, Math.min(ev.clientX - sliderInicioX, sliderMax));
   moverSlider(sliderPos, false);
-  slider.classList.toggle('completo', sliderPos >= sliderMax * 0.9);
+  const alFinal = sliderPos >= sliderMax * 0.9;
+  slider.classList.toggle('completo', alFinal);
+  if(alFinal) iniciarEsperaLote(); else cancelarEsperaLote();
+});
+
+/* Si la perilla queda clavada al final durante 5 segundos, se abre el registro por lote */
+const ESPERA_LOTE_MS = 5000;
+const OPCIONES_LOTE = [10, 30, 50, 100];
+const sliderTexto = document.getElementById('slider-juego-texto');
+let esperaLoteInicio = 0, esperaLoteTimer = null;
+
+function textoSliderNormal(){
+  sliderTexto.textContent = 'Desliza para sumar →';
+  slider.classList.remove('manteniendo');
+}
+function iniciarEsperaLote(){
+  if(esperaLoteTimer) return;
+  esperaLoteInicio = Date.now();
+  slider.classList.add('manteniendo');
+  esperaLoteTimer = setInterval(() => {
+    const resta = ESPERA_LOTE_MS - (Date.now() - esperaLoteInicio);
+    if(resta <= 0){
+      cancelarEsperaLote();
+      // el gesto termina aquí: soltar después no suma 1
+      sliderActivo = false; gestoSlider = false;
+      slider.classList.remove('completo');
+      moverSlider(0, true);
+      abrirModalLote();
+      return;
+    }
+    sliderTexto.textContent = `Mantén para varios… ${Math.ceil(resta / 1000)}`;
+  }, 100);
+}
+function cancelarEsperaLote(){
+  if(esperaLoteTimer){ clearInterval(esperaLoteTimer); esperaLoteTimer = null; }
+  textoSliderNormal();
+}
+
+const modalLote = document.getElementById('modal-juego-lote');
+const btnLoteRegistrar = document.getElementById('btn-lote-registrar');
+let loteSeleccionado = null;
+(function construirOpcionesLote(){
+  const cont = document.getElementById('lote-opciones');
+  OPCIONES_LOTE.forEach(n => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lote-opcion';
+    b.textContent = formatNumero(n);
+    b.addEventListener('click', () => {
+      loteSeleccionado = n;
+      cont.querySelectorAll('.lote-opcion').forEach(x => x.classList.toggle('seleccionada', x === b));
+      btnLoteRegistrar.disabled = false;
+      btnLoteRegistrar.textContent = `Registrar ${formatNumero(n)}`;
+    });
+    cont.appendChild(b);
+  });
+})();
+function abrirModalLote(){
+  loteSeleccionado = null;
+  document.querySelectorAll('.lote-opcion').forEach(x => x.classList.remove('seleccionada'));
+  btnLoteRegistrar.disabled = true;
+  btnLoteRegistrar.textContent = 'Registrar';
+  modalLote.classList.add('visible');
+}
+function cerrarModalLote(){ modalLote.classList.remove('visible'); }
+document.getElementById('btn-lote-cancelar').addEventListener('click', cerrarModalLote);
+modalLote.addEventListener('click', (ev) => { if(ev.target === modalLote) cerrarModalLote(); });
+btnLoteRegistrar.addEventListener('click', () => {
+  if(!loteSeleccionado) return;
+  registrarOpcion(OPCION_JUEGO, loteSeleccionado);
+  cerrarModalLote();
 });
 function terminarSlider(registrar){
+  cancelarEsperaLote();
   if(!sliderActivo) return;
   sliderActivo = false; gestoSlider = false;
   const completo = sliderPos >= sliderMax * 0.9;
@@ -2368,9 +2477,11 @@ function actualizarEstadoSync(){
 }
 
 let huboConfirmacion = false;
+const MAX_EN_VUELO = 6;
 function enviarCola(){
   cola.forEach(it => {
     if(it.confirmadoEn || enVuelo.has(it.id)) return;
+    if(enVuelo.size >= MAX_EN_VUELO) return;
     enVuelo.add(it.id);
     enviarDato(
       { action:'submitOpcion', id: it.id, fecha: it.fecha, opcion: it.opcion, ts: it.ts },
@@ -2379,6 +2490,7 @@ function enviarCola(){
         it.confirmadoEn = Date.now();
         guardarCola();
         actualizarEstadoSync();
+        enviarCola();
         if(!huboConfirmacion){ huboConfirmacion = true; cargarListaFechas(); }
       },
       () => { enVuelo.delete(it.id); actualizarEstadoSync(); }
@@ -2386,14 +2498,18 @@ function enviarCola(){
   });
 }
 
-function registrarOpcion(opcion){
-  cola.push({ id: nuevoId(), fecha: fechaSeleccionada, opcion: opcion, ts: Date.now(), confirmadoEn: null });
+function registrarOpcion(opcion, cantidad){
+  const n = cantidad || 1;
+  const ahora = Date.now();
+  for(let i = 0; i < n; i++){
+    cola.push({ id: nuevoId(), fecha: fechaSeleccionada, opcion: opcion, ts: ahora, confirmadoEn: null });
+  }
   guardarCola();
   combinarConCola();
   render();
   renderTramos();
   renderInforme();
-  mostrarToast(opcion === OPCION_JUEGO ? 'Participante registrado' : `Registrado: ${opcion}`);
+  mostrarToast(opcion === OPCION_JUEGO ? (n > 1 ? `+${formatNumero(n)} participantes registrados` : 'Participante registrado') : `Registrado: ${opcion}`);
   enviarCola();
 }
 
