@@ -1297,7 +1297,6 @@
       <div id="informe-cuerpo"></div>
       <div class="informe-bloque bloque-meta">
         <h3>Meta para esta jornada</h3>
-        <p class="meta-actual" id="meta-actual"></p>
         <div class="campo">
           <input class="num" id="input-meta" type="text" readonly inputmode="none" placeholder="Nueva meta" data-titulo="Meta para esta jornada">
         </div>
@@ -2148,17 +2147,8 @@ function cajasCantidades(pares, tres){
 }
 function subtitulo(texto){ const h = document.createElement('h4'); h.textContent = texto; return h; }
 
-function pintarMetaInforme(){
-  const meta = metaActual();
-  const total = cuentas.kids + cuentas.body + cuentas.facial;
-  document.getElementById('meta-actual').innerHTML = meta
-    ? `Meta actual: <b>${formatNumero(meta)}</b> · cumplimiento <b>${FORMATO_PCT.format(Math.round(total / meta * 1000) / 10)}%</b>`
-    : 'Aún no hay meta para esta fecha';
-}
-
 function renderInforme(){
   if(!informeAbierto) return;
-  pintarMetaInforme();
   const ini = inicioDatos || {};
   const fin = terminoDatos || {};
   document.getElementById('informe-fecha').textContent = labelDeFecha(fechaSeleccionada);
