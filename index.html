@@ -1114,6 +1114,22 @@
   .joystick-knob.contando .knob-cuenta{display:flex;}
   /* Cifra de MUESTRAS entregadas: +30% */
   .botellas-num{font-size:clamp(2.86rem, 14.3vw, 6.24rem);}
+
+  /* Meta para esta jornada (dentro del informe) */
+  .bloque-meta .meta-actual{
+    margin:4px 0 10px;
+    font-weight:800;
+    color:var(--text-dim);
+    font-size:clamp(0.95rem, 4.4vw, 1.1rem);
+  }
+  .bloque-meta .meta-actual b{color:var(--teal-dark);}
+  .bloque-meta input.num{
+    font-size:clamp(1.6rem, 8vw, 2.2rem);
+    font-weight:900;
+    text-align:center;
+  }
+  .btn-guardar-meta{width:100%; margin-top:12px;}
+  .bloque-meta input.num::placeholder{font-size:clamp(1.1rem, 5vw, 1.35rem); font-weight:800;}
 </style>
 </head>
 <body>
@@ -1279,6 +1295,14 @@
       <h2 class="informe-titulo" style="text-align:center;">Informe de jornada</h2>
       <p class="informe-fecha" id="informe-fecha"></p>
       <div id="informe-cuerpo"></div>
+      <div class="informe-bloque bloque-meta">
+        <h3>Meta para esta jornada</h3>
+        <p class="meta-actual" id="meta-actual"></p>
+        <div class="campo">
+          <input class="num" id="input-meta" type="text" readonly inputmode="none" placeholder="Nueva meta" data-titulo="Meta para esta jornada">
+        </div>
+        <button class="btn-modal btn-modal-guardar btn-guardar-meta" id="btn-guardar-meta" type="button">Guardar meta</button>
+      </div>
       <button class="btn-cerrar-informe" id="btn-cerrar-informe" type="button">Cerrar informe</button>
     </div>
   </div>
@@ -1377,9 +1401,10 @@
 /* ================= CONFIGURACIÓN ================= */
 const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbzydfvp-8kASP6kpE82mtq75eUKYC97GQKzCS7S-4fmjudyRFNiCUOnDPxefgQ_77CNIQ/exec";
 const REFRESH_MS = 30000;
-const BACKEND_ESPERADO = '2026-11-26.1'; // versión de Code.gs con la que funciona este dashboard
+const BACKEND_ESPERADO = '2026-12-19.1'; // versión de Code.gs con la que funciona este dashboard
 
-// 100% de muestras a entregar por domingo
+// 100% de muestras a entregar por domingo (valor por defecto).
+// Si en el informe se guarda una "Meta para esta jornada", esa cifra manda.
 const METAS_POR_FECHA = {
   '2026-11-29': 4500,
   '2026-12-06': 5436,
@@ -1420,6 +1445,8 @@ let tramos = new Array(5).fill(0);          // muestras por tramo de 1 hora (9:0
 let tramosServidor = new Array(5).fill(0);
 let inicioDatos = null;
 let terminoDatos = null;
+let metaServidor = null; // meta guardada en la planilla para la fecha elegida
+function metaActual(){ return metaServidor || METAS_POR_FECHA[fechaSeleccionada] || null; }
 
 /* ================= TOAST ================= */
 let toastTimer;
@@ -1455,7 +1482,7 @@ const FORMATO_PCT = new Intl.NumberFormat('es-CL', { minimumFractionDigits:1, ma
 function render(){
   const total = cuentas.kids + cuentas.body + cuentas.facial;
   document.getElementById('suma-total').textContent = formatNumero(total);
-  const meta = METAS_POR_FECHA[fechaSeleccionada];
+  const meta = metaActual();
   const pctEl = document.getElementById('botellas-pct');
   const metaEl = document.getElementById('meta-dia');
   if(meta){
@@ -1497,6 +1524,7 @@ function pintarListaFechas(fechas){
     opt.textContent = textoFecha(key);
     opt.addEventListener('click', () => {
       fechaSeleccionada = key;
+      metaServidor = null;
       wrapFecha.classList.remove('abierto');
       labelFecha.textContent = textoFecha(key);
       pintarListaFechas(fechas);
@@ -1549,6 +1577,7 @@ function cargarDatos(fecha){
       backendDesactualizado = data.version !== BACKEND_ESPERADO;
       depurarColaConfirmada(fecha, solicitadoEn);
       combinarConCola();
+      metaServidor = Number(data.meta) > 0 ? Number(data.meta) : null;
       inicioDatos = data.inicio || null;
       terminoDatos = data.termino || null;
       renderTramos();
@@ -2119,8 +2148,17 @@ function cajasCantidades(pares, tres){
 }
 function subtitulo(texto){ const h = document.createElement('h4'); h.textContent = texto; return h; }
 
+function pintarMetaInforme(){
+  const meta = metaActual();
+  const total = cuentas.kids + cuentas.body + cuentas.facial;
+  document.getElementById('meta-actual').innerHTML = meta
+    ? `Meta actual: <b>${formatNumero(meta)}</b> · cumplimiento <b>${FORMATO_PCT.format(Math.round(total / meta * 1000) / 10)}%</b>`
+    : 'Aún no hay meta para esta fecha';
+}
+
 function renderInforme(){
   if(!informeAbierto) return;
+  pintarMetaInforme();
   const ini = inicioDatos || {};
   const fin = terminoDatos || {};
   document.getElementById('informe-fecha').textContent = labelDeFecha(fechaSeleccionada);
@@ -2145,7 +2183,7 @@ function renderInforme(){
   bEnt.className = 'informe-bloque';
   bEnt.innerHTML = '<h3>Entrega registrada</h3>';
   bEnt.appendChild(cajasCantidades(TIPOS.map(t => [t.id, formatNumero(cuentas[t.key])]), true));
-  const meta = METAS_POR_FECHA[fechaSeleccionada];
+  const meta = metaActual();
   const total = cuentas.kids + cuentas.body + cuentas.facial;
   bEnt.appendChild(filaInforme('Total muestras', formatNumero(total) + (meta ? ` de ${formatNumero(meta)}` : '')));
   bEnt.appendChild(filaInforme('Participantes en el juego', formatNumero(cuentas.juego)));
@@ -2168,6 +2206,31 @@ function renderInforme(){
   bFin.appendChild(com);
   cuerpo.appendChild(bFin);
 }
+
+/* ================= META PARA ESTA JORNADA ================= */
+const inputMeta = document.getElementById('input-meta');
+conectarTeclado(inputMeta);
+document.getElementById('btn-guardar-meta').addEventListener('click', () => {
+  const raw = rawDesdeTexto(inputMeta.value);
+  const meta = Math.round(Number(raw));
+  if(!raw || !(meta > 0)){ mostrarToast('Ingresa la meta', true); return; }
+  const btn = document.getElementById('btn-guardar-meta');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  enviarDato(
+    { action:'submitMeta', fecha: fechaSeleccionada, meta: meta },
+    () => {
+      btn.disabled = false; btn.textContent = 'Guardar meta';
+      metaServidor = meta;
+      inputMeta.value = '';
+      render(); renderInforme();
+      mostrarToast(`Meta guardada: ${formatNumero(meta)}`);
+    },
+    (msg) => {
+      btn.disabled = false; btn.textContent = 'Guardar meta';
+      mostrarToast('No se pudo guardar la meta' + (msg ? ': ' + msg : '.'), true);
+    }
+  );
+});
 
 /* ================= JOYSTICK (3 direcciones) ================= */
 const pad = document.getElementById('joystick-pad');
